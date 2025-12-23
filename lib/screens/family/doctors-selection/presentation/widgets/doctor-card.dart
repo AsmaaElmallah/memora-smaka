@@ -74,11 +74,18 @@ class DoctorCardSimple extends StatelessWidget {
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        Icons.person_outline_rounded,
-                        color: AppColors.primaryColor,
-                        size: context.w(26),
-                      ),
+                      child: doctor.photoUrl != null
+                          ? CircleAvatar(
+                              radius: 100,
+                              backgroundImage: NetworkImage(
+                                doctor.photoUrl,
+                              ),
+                            )
+                          : Icon(
+                              Icons.person_outline_rounded,
+                              color: AppColors.primaryColor,
+                              size: context.w(26),
+                            ),
                     ),
                   ),
                 ),
@@ -131,10 +138,8 @@ class DoctorCardSimple extends StatelessWidget {
                   SizedBox(height: context.h(6)),
                   Row(
                     children: [
-                      _ratingRow(doctor.rating, context),
+                      Text(doctor.specialty),
                       SizedBox(width: context.w(10)),
-                      _metaChip(
-                          "${doctor.years} yrs", Icons.badge_outlined, context),
                     ],
                   ),
                 ],

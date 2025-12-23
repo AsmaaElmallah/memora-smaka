@@ -162,7 +162,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Spacer(),
+                            _selectedRole == 'patient' ? Spacer() : SizedBox(),
 
                             SizedBox(height: context.h(16)),
                             Text(
@@ -375,7 +375,9 @@ class _SignInScreenState extends State<SignInScreen> {
                             signup ? buildSignUpLink(context) : SizedBox(),
                             SizedBox(height: context.h(8)),
                             if (_selectedRole == 'patient') ...[
-                              Spacer(),
+                              _selectedRole == 'patient'
+                                  ? Spacer()
+                                  : SizedBox(),
                               Expanded(
                                 child: Center(
                                   child: Row(
