@@ -241,8 +241,8 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
   Future<void> _handleLogout() async {
     try {
       await _authService.signOut();
+      await SharedPrefsHelper.remove("doctorUid");
     } catch (_) {}
-    await SharedPrefsHelper.clear();
     if (!mounted) return;
     Navigator.pushNamedAndRemoveUntil(
       context,

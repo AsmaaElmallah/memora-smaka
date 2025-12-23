@@ -7,9 +7,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/supabase/chat_file_service.dart';
 import '../../core/supabase/chat_service.dart';
 import '../../core/supabase/message_service.dart';
-import '../../core/supabase/chat_file_service.dart';
 import '../../core/supabase/supabase-config.dart';
 import '../../core/supabase/supabase-service.dart';
 import '../../theme/app_theme.dart';
@@ -477,17 +477,8 @@ class _FamilyChatScreenState extends State<FamilyChatScreen> {
     final titleText = _doctorName ?? widget.chatTitle;
 
     if (_loading) {
-      return Scaffold(
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 1,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.black),
-            onPressed: () => Navigator.pop(context),
-          ),
-          title: Text(titleText),
-        ),
-        body: const Center(child: CircularProgressIndicator()),
+      return Center(
+        child: CircularProgressIndicator(),
       );
     }
 

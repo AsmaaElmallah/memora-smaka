@@ -520,20 +520,25 @@ class _DoctorAdviceScreenState extends State<DoctorAdviceScreen> {
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header (no overflow)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        tr('Doctor\'s Advice', 'نصائح الطبيب'),
-                        maxLines: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight:
+                MediaQuery.of(context).size.height - kBottomNavigationBarHeight,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header (no overflow)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          tr('Doctor\'s Advice', 'نصائح الطبيب'),
+                          maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 24,
@@ -584,19 +589,20 @@ class _DoctorAdviceScreenState extends State<DoctorAdviceScreen> {
                   Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Text(tr('Create', 'إنشاء'))),
-                  Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Text(tr('My Advice', 'نصائحي'))),
-                ],
+                    Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Text(tr('My Advice', 'نصائحي'))),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-            if (_tabIndex == 0) _buildCreateForm() else _buildAdviceList(),
-          ],
-        ),
-      ),
-    );
+              if (_tabIndex == 0) _buildCreateForm() else _buildAdviceList(),
+            ],
+          ), // Column
+        ), // ConstrainedBox
+      ), // SingleChildScrollView
+    ); // SafeArea
   }
 
   Widget _buildCreateForm() {

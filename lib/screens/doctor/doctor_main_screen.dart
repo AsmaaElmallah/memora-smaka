@@ -136,11 +136,15 @@ class _DoctorMainScreenState extends State<DoctorMainScreen> {
     final textScale = MediaQuery.of(context).textScaleFactor.clamp(0.8, 1.2);
 
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppTheme.lightGradient,
-        ),
-        child: _screens[_currentIndex],
+      body: Stack(
+        children: [
+          Container(
+            decoration: const BoxDecoration(
+              gradient: AppTheme.lightGradient,
+            ),
+            child: _screens[_currentIndex],
+          ),
+        ],
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -152,50 +156,47 @@ class _DoctorMainScreenState extends State<DoctorMainScreen> {
             ),
           ],
         ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _buildNavItem(
-                    context,
-                    0,
-                    Icons.dashboard,
-                    tr('Dashboard', 'الرئيسية'),
-                    textScale,
-                  ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: _buildNavItem(
+                  context,
+                  0,
+                  Icons.dashboard,
+                  tr('Dashboard', 'الرئيسية'),
+                  textScale,
                 ),
-                Expanded(
-                  child: _buildNavItem(
-                    context,
-                    1,
-                    Icons.article,
-                    tr('Advice', 'نصائح'),
-                    textScale,
-                  ),
+              ),
+              Expanded(
+                child: _buildNavItem(
+                  context,
+                  1,
+                  Icons.article,
+                  tr('Advice', 'نصائح'),
+                  textScale,
                 ),
-                Expanded(
-                  child: _buildNavItem(
-                    context,
-                    2,
-                    Icons.chat,
-                    tr('Chat', 'المحادثات'),
-                    textScale,
-                  ),
+              ),
+              Expanded(
+                child: _buildNavItem(
+                  context,
+                  2,
+                  Icons.chat,
+                  tr('Chat', 'المحادثات'),
+                  textScale,
                 ),
-                Expanded(
-                  child: _buildNavItem(
-                    context,
-                    3,
-                    Icons.person,
-                    tr('Profile', 'الملف الشخصي'),
-                    textScale,
-                  ),
+              ),
+              Expanded(
+                child: _buildNavItem(
+                  context,
+                  3,
+                  Icons.person,
+                  tr('Profile', 'الملف الشخصي'),
+                  textScale,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

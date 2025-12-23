@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -17,25 +18,25 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   try {
     await Injector.inject();
   } catch (e) {
     debugPrint('Error initializing Injector: $e');
   }
-  
+
   try {
     await SupabaseConfig.initialize();
   } catch (e) {
     debugPrint('Error initializing Supabase: $e');
   }
-  
+
   try {
     await SharedPrefsHelper.init();
   } catch (e) {
     debugPrint('Error initializing SharedPreferences: $e');
   }
-  
+
   try {
     Stripe.publishableKey =
         "pk_test_51SFtogRwYUVxFXZjh0dBu1dHGA2Gg3oXgZydNu5xgs26UNNJEsajZjAc8eAX2NLBtZLNTArMcuBUZL553AMJOO6c00V4sPebuf";
@@ -43,7 +44,7 @@ void main() async {
   } catch (e) {
     debugPrint('Error initializing Stripe: $e');
   }
-  
+
   runApp(const MyApp());
 }
 
@@ -157,7 +158,13 @@ class _MyAppState extends State<MyApp> {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        initialRoute: AppRoutes.roleSelection,
+        initialRoute: SharedPrefsHelper.getString("patientUid") != null
+            ? AppRoutes.patientMain
+            : SharedPrefsHelper.getString("doctorUid") != null
+                ? AppRoutes.doctorMain
+                : SharedPrefsHelper.getString("familyUid") != null
+                    ? AppRoutes.familyMain
+                    : AppRoutes.roleSelection,
         onGenerateRoute: AppRouter.onGenerate,
         // home: Builder(builder: (context) => DoctorSelectionScreen(),),
         supportedLocales: const [Locale("en"), Locale("ar")],
@@ -169,4 +176,3 @@ class _MyAppState extends State<MyApp> {
     );
   }
 }
-

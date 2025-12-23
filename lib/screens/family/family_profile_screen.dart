@@ -16,11 +16,11 @@ import '../../core/supabase/invitation-service.dart';
 import '../../core/supabase/patient-family-service.dart';
 import '../../core/supabase/supabase-config.dart';
 import '../../core/supabase/supabase-service.dart';
+import '../../main.dart' show appStateInstance;
 import '../../screens/patient/invitations/data/invitation-repo.dart';
 import '../../screens/patient/invitations/presentation/cubit/invitation_cubit.dart';
 import '../../screens/patient/invitations/presentation/cubit/invitation_state.dart';
 import '../../theme/app_theme.dart';
-import '../../main.dart' show appStateInstance;
 
 class FamilyProfileScreen extends StatefulWidget {
   const FamilyProfileScreen({super.key});
@@ -849,8 +849,9 @@ class _FamilyProfileScreenState extends State<FamilyProfileScreen> {
   Future<void> _handleLogout() async {
     try {
       await AuthService().signOut();
+      await SharedPrefsHelper.remove("familyUid");
     } catch (_) {}
-    await SharedPrefsHelper.clear();
+
     if (!mounted) return;
     Navigator.pushNamedAndRemoveUntil(
       context,

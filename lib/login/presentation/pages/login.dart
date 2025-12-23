@@ -1,5 +1,4 @@
 import 'package:alzcare/config/screen_sizer/size_extension.dart';
-import 'package:alzcare/core/shared-prefrences/shared-prefrences-helper.dart';
 import 'package:alzcare/core/supabase/auth-service.dart';
 import 'package:alzcare/core/supabase/supabase-service.dart';
 import 'package:alzcare/login/data/login%20repo.dart';
@@ -7,6 +6,7 @@ import 'package:alzcare/login/presentation/cubit/login_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/shared-prefrences/shared-prefrences-helper.dart';
 import '../../../config/router/routes.dart';
 import '../../../config/shared/valdation/validator.dart';
 import '../../../config/shared/widgets/custom-button.dart';
@@ -44,8 +44,7 @@ class _SignInScreenState extends State<SignInScreen> {
   void initState() {
     super.initState();
     _selectedRole = SharedPrefsHelper.getString('selectedRole');
-    _patientOnboarded =
-        SharedPrefsHelper.getBool('patientOnboarded') ?? false;
+    _patientOnboarded = SharedPrefsHelper.getBool('acceptInvitation') ?? false;
   }
 
   @override
@@ -53,6 +52,10 @@ class _SignInScreenState extends State<SignInScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  bool get signup {
+    return _selectedRole == 'family';
   }
 
   @override
@@ -88,10 +91,8 @@ class _SignInScreenState extends State<SignInScreen> {
               if (user.role == "patient") {
                 await SharedPrefsHelper.saveString(
                     "patientUid", state.user!['id']);
-
-                final onboarded =
-                    SharedPrefsHelper.getBool('patientOnboarded') ?? false;
-                if (!onboarded) {
+                print(_patientOnboarded);
+                if (!_patientOnboarded) {
                   Navigator.pushNamedAndRemoveUntil(
                     context,
                     AppRoutes.invitationAcceptance,
@@ -103,7 +104,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 // لو المريض سبق وعمل أونبوردنج، نكمل الفلو العادى
                 final patientService = PatientService();
                 final patientRecord =
-                    await patientService.getPatientByUserId(state.user!['id']);
+                await patientService.getPatientByUserId(state.user!['id']);
 
                 final hasCompleteProfile = patientRecord != null &&
                     patientRecord['name'] != null &&
@@ -115,9 +116,11 @@ class _SignInScreenState extends State<SignInScreen> {
                   hasCompleteProfile
                       ? AppRoutes.patientMain
                       : AppRoutes.patientDetails,
-                  (route) => false,
+                      (route) => false,
                 );
               } else if (user.role == "family") {
+                await SharedPrefsHelper.saveString(
+                    "familyUid", state.user!['id']);
                 Navigator.pushNamedAndRemoveUntil(
                   context,
                   AppRoutes.familyMain,
@@ -130,7 +133,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 Navigator.pushNamedAndRemoveUntil(
                   context,
                   AppRoutes.doctorMain,
-                  (route) => false,
+                      (route) => false,
                 );
               }
             }
@@ -159,6 +162,8 @@ class _SignInScreenState extends State<SignInScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
+                            Spacer(),
+
                             SizedBox(height: context.h(16)),
                             Text(
                               tr('Welcome Back!', 'مرحبًا بعودتك!'),
@@ -195,10 +200,10 @@ class _SignInScreenState extends State<SignInScreen> {
                                   color: Colors.white,
                                   border: Border.all(
                                     color:
-                                        AppColors.borderColor.withOpacity(.5),
+                                    AppColors.borderColor.withOpacity(.5),
                                   ),
                                   borderRadius:
-                                      BorderRadius.circular(context.w(22)),
+                                  BorderRadius.circular(context.w(22)),
                                   boxShadow: [
                                     BoxShadow(
                                       color: Colors.black.withOpacity(0.06),
@@ -212,7 +217,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                   autovalidateMode: AutovalidateMode.onUnfocus,
                                   child: Column(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         tr('Account Information',
@@ -242,12 +247,12 @@ class _SignInScreenState extends State<SignInScreen> {
                                         child: CustomTextForm(
                                           maxLength: 40,
                                           textEditingController:
-                                              _emailController,
+                                          _emailController,
                                           validator: (v) => emailValidator(v),
                                           hintText:
-                                              tr('example@mail.com', 'example@mail.com'),
+                                          tr('example@mail.com', 'example@mail.com'),
                                           textInputType:
-                                              TextInputType.emailAddress,
+                                          TextInputType.emailAddress,
                                         ),
                                       ),
 
@@ -268,7 +273,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                         icon: Icons.lock_outline_rounded,
                                         child: CustomTextForm(
                                           textEditingController:
-                                              _passwordController,
+                                          _passwordController,
                                           // No validation on login password for now
                                           validator: (_) => null,
                                           hintText: _isAr ? '••••••••' : '••••••••',
@@ -286,15 +291,15 @@ class _SignInScreenState extends State<SignInScreen> {
                                             value: _rememberMe,
                                             onChanged: (val) {
                                               setState(() =>
-                                                  _rememberMe = val ?? false);
+                                              _rememberMe = val ?? false);
                                             },
                                             materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
+                                            MaterialTapTargetSize
+                                                .shrinkWrap,
                                             activeColor: AppColors.primaryColor,
                                             shape: RoundedRectangleBorder(
                                               borderRadius:
-                                                  BorderRadius.circular(
+                                              BorderRadius.circular(
                                                 context.w(6),
                                               ),
                                             ),
@@ -319,8 +324,8 @@ class _SignInScreenState extends State<SignInScreen> {
                                             style: TextButton.styleFrom(
                                               padding: EdgeInsets.zero,
                                               tapTargetSize:
-                                                  MaterialTapTargetSize
-                                                      .shrinkWrap,
+                                              MaterialTapTargetSize
+                                                  .shrinkWrap,
                                             ),
                                             child: Text(
                                               tr('Forgot password?',
@@ -345,17 +350,17 @@ class _SignInScreenState extends State<SignInScreen> {
                                             if (_formKey.currentState!
                                                 .validate()) {
                                               await BlocProvider.of<LoginCubit>(
-                                                      context)
+                                                  context)
                                                   .login(
-                                                      email:
-                                                          _emailController.text,
-                                                      password:
-                                                          _passwordController
-                                                              .text);
+                                                  email:
+                                                  _emailController.text,
+                                                  password:
+                                                  _passwordController
+                                                      .text);
                                             }
                                           },
                                           text: state is GetUserLoading ||
-                                                  state is LoginLoading
+                                              state is LoginLoading
                                               ? tr('Loading...', 'جارٍ التحميل...')
                                               : tr('Login', 'تسجيل الدخول'),
                                         ),
@@ -367,20 +372,32 @@ class _SignInScreenState extends State<SignInScreen> {
                             ),
 
                             SizedBox(height: context.h(16)),
-                            buildSignUpLink(context),
+                            signup ? buildSignUpLink(context) : SizedBox(),
                             SizedBox(height: context.h(8)),
-                            if (_selectedRole == 'patient' &&
-                                !_patientOnboarded) ...[
-                              TextButton.icon(
-                                onPressed: () {
-                                  Navigator.pushNamed(
-                                    context,
-                                    AppRoutes.invitationAcceptance,
-                                  );
-                                },
-                                icon: const Icon(Icons.vpn_key),
-                                label: Text(tr('Have an invitation code?',
-                                    'هل لديك كود دعوة؟')),
+                            if (_selectedRole == 'patient') ...[
+                              Spacer(),
+                              Expanded(
+                                child: Center(
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.vpn_key,
+                                          color: Colors.red, size: 22),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        tr(
+                                          'Default Password: 123456',
+                                          'كلمة السر الافتراضية: ١٢٣٤٥٦',
+                                        ),
+                                        style: const TextStyle(
+                                          color: Colors.red,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                               SizedBox(height: context.h(8)),
                             ],

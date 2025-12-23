@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../../config/screen_sizer/size_extension.dart';
-import '../../theme/app_theme.dart';
-import '../../widgets/stat_card.dart';
 import '../../core/shared-prefrences/shared-prefrences-helper.dart';
 import '../../core/supabase/supabase-config.dart';
 import '../../core/supabase/supabase-service.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/stat_card.dart';
 
 class DoctorDashboard extends StatefulWidget {
   const DoctorDashboard({super.key});
@@ -163,181 +164,206 @@ class _DoctorDashboardState extends State<DoctorDashboard> {
     }
 
     return SafeArea(
+      bottom: false,
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _loadDashboardData,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Header Card
-                    Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        gradient: AppTheme.tealGradient,
-                        borderRadius: BorderRadius.circular(24),
+                padding:
+                    EdgeInsets.only(bottom: 0, right: 20, left: 20, top: 30),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.of(context).size.height - 10,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Header Card
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.tealGradient,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 32,
+                              backgroundColor: Colors.white.withOpacity(0.2),
+                              backgroundImage: avatarImage,
+                              child: avatarImage == null
+                                  ? const Icon(
+                                      Icons.medical_services,
+                                      color: Colors.white,
+                                      size: 32,
+                                    )
+                                  : null,
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    tr('Welcome Back', 'مرحباً بعودتك'),
+                                    style: const TextStyle(
+                                      color: Color(0xFFCFFAFE),
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    _doctorName ?? 'Doctor',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Row(
+                      const SizedBox(height: 16),
+
+                      // Quick Stats
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
                         children: [
-                    CircleAvatar(
-                      radius: 32,
-                      backgroundColor: Colors.white.withOpacity(0.2),
-                      backgroundImage: avatarImage,
-                      child: avatarImage == null
-                          ? const Icon(
-                              Icons.medical_services,
-                              color: Colors.white,
-                              size: 32,
-                            )
-                          : null,
-                    ),
-                          const SizedBox(width: 16),
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  tr('Welcome Back', 'مرحباً بعودتك'),
-                                  style: const TextStyle(
-                                    color: Color(0xFFCFFAFE),
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  _doctorName ?? 'Doctor',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
+                            child: SizedBox(
+                              width: isNarrow
+                                  ? double.infinity
+                                  : (context.w(430) -
+                                          context.w(16) * 2 -
+                                          context.w(12)) /
+                                      2,
+                              child: StatCard(
+                                icon: Icons.people,
+                                label: tr('Active Patients', 'المرضى النشطين'),
+                                value: '$_activePatientsCount',
+                                color: AppTheme.teal500,
+                                backgroundColor: AppTheme.teal50,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: SizedBox(
+                              width: isNarrow
+                                  ? double.infinity
+                                  : (context.w(430) -
+                                          context.w(16) * 2 -
+                                          context.w(12)) /
+                                      2,
+                              child: StatCard(
+                                icon: Icons.calendar_today,
+                                label: tr('Appointments', 'المواعيد'),
+                                value: '$_appointmentsCount',
+                                color: AppTheme.cyan500,
+                                backgroundColor: AppTheme.cyan50,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 16),
 
-                    // Quick Stats
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: [
-                        SizedBox(
-                          width: isNarrow ? double.infinity : (context.w(430) -
-                              context.w(16) * 2 - context.w(12)) / 2,
-                          child: StatCard(
-                            icon: Icons.people,
-                            label: tr('Active Patients', 'المرضى النشطين'),
-                            value: '$_activePatientsCount',
-                            color: AppTheme.teal500,
-                            backgroundColor: AppTheme.teal50,
-                          ),
-                        ),
-                        SizedBox(
-                          width: isNarrow ? double.infinity : (context.w(430) -
-                              context.w(16) * 2 - context.w(12)) / 2,
-                          child: StatCard(
-                            icon: Icons.calendar_today,
-                            label: tr('Appointments', 'المواعيد'),
-                            value: '$_appointmentsCount',
-                            color: AppTheme.cyan500,
-                            backgroundColor: AppTheme.cyan50,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Today's Appointments
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                tr('Today\'s Appointments', 'مواعيد اليوم'),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.teal900,
-                                ),
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () {},
-                              child: Text(tr('View All', 'عرض الكل')),
-                            ),
-                          ],
-                            ),
-                            const SizedBox(height: 16),
-                            if (_todayAppointments.isEmpty)
-                              Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16.0),
-                                  child: Text(
-                                    tr('No appointments today', 'لا توجد مواعيد اليوم'),
-                                    style: const TextStyle(
-                                      color: AppTheme.gray500,
+                      // Today's Appointments
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      tr('Today\'s Appointments',
+                                          'مواعيد اليوم'),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.teal900,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              )
-                            else
-                              ..._todayAppointments.map((appointment) {
-                                final String patientName =
-                                    (appointment['patient_name'] as String?) ??
-                                        tr('Unknown', 'غير معروف');
-
-                                // time يُخزن كسلسلة "HH:MM:SS" حسب المايجريشن
-                                String time = tr('Unknown', 'غير معروف');
-                                final rawTime = appointment['time'] as String?;
-                                if (rawTime != null && rawTime.isNotEmpty) {
-                                  try {
-                                    final parts = rawTime.split(':');
-                                    final hour = int.parse(parts[0]);
-                                    final minute = int.parse(parts[1]);
-                                    final period = hour >= 12 ? 'PM' : 'AM';
-                                    final displayHour =
-                                        hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-                                    time =
-                                        '${displayHour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')} $period';
-                                  } catch (_) {
-                                    time = rawTime;
-                                  }
-                                }
-
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: _AppointmentItem(
-                                    patientName: patientName,
-                                    time: time,
-                                    type: tr('Consultation', 'استشارة'),
-                                    status: tr('Upcoming', 'قادم'),
-                                    statusColor: AppTheme.teal500,
+                                  TextButton(
+                                    onPressed: () {},
+                                    child: Text(tr('View All', 'عرض الكل')),
                                   ),
-                                );
-                              }),
-                          ],
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              if (_todayAppointments.isEmpty)
+                                Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16.0),
+                                    child: Text(
+                                      tr('No appointments today',
+                                          'لا توجد مواعيد اليوم'),
+                                      style: const TextStyle(
+                                        color: AppTheme.gray500,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              else
+                                ..._todayAppointments.map((appointment) {
+                                  final String patientName =
+                                      (appointment['patient_name']
+                                              as String?) ??
+                                          tr('Unknown', 'غير معروف');
+
+                                  // time يُخزن كسلسلة "HH:MM:SS" حسب المايجريشن
+                                  String time = tr('Unknown', 'غير معروف');
+                                  final rawTime =
+                                      appointment['time'] as String?;
+                                  if (rawTime != null && rawTime.isNotEmpty) {
+                                    try {
+                                      final parts = rawTime.split(':');
+                                      final hour = int.parse(parts[0]);
+                                      final minute = int.parse(parts[1]);
+                                      final period = hour >= 12 ? 'PM' : 'AM';
+                                      final displayHour = hour > 12
+                                          ? hour - 12
+                                          : (hour == 0 ? 12 : hour);
+                                      time =
+                                          '${displayHour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')} $period';
+                                    } catch (_) {
+                                      time = rawTime;
+                                    }
+                                  }
+
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: _AppointmentItem(
+                                      patientName: patientName,
+                                      time: time,
+                                      type: tr('Consultation', 'استشارة'),
+                                      status: tr('Upcoming', 'قادم'),
+                                      statusColor: AppTheme.teal500,
+                                    ),
+                                  );
+                                }),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
+                    ],
+                  ), // Column
+                ), // ConstrainedBox
+              ), // SingleChildScrollView
+            ), // RefreshIndicator
+    ); // SafeArea
   }
 }
 

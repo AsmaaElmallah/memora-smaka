@@ -8,8 +8,8 @@ import 'package:alzcare/core/supabase/supabase-service.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../theme/app_theme.dart';
 import '../../main.dart' show appStateInstance;
+import '../../theme/app_theme.dart';
 
 class PatientProfileScreen extends StatefulWidget {
   // Patient is optional: if you still call const PatientProfileScreen(), it uses default demo data.
@@ -477,38 +477,48 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
 
   // Confirm before logout
   Future<void> _onLogoutTap() async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Logout', 'تسجيل الخروج')),
-        content: Text(tr('Are you sure you want to logout?',
-            'هل أنت متأكد أنك تريد تسجيل الخروج؟')),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(tr('Cancel', 'إلغاء'))),
-          ElevatedButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(tr('Logout', 'تسجيل الخروج'))),
-        ],
-      ),
+    try {
+      await _authService.signOut();
+      await SharedPrefsHelper.remove("patientUid");
+    } catch (_) {}
+    if (!mounted) return;
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.roleSelection,
+      (route) => false,
     );
-    if (confirm == true && mounted) {
-      try {
-        await _authService.signOut();
-      } catch (_) {}
-
-      // امسح الجلسة الحالية لكن احتفظ بعَلم أن المريض عنده حساب فعلاً
-      await SharedPrefsHelper.clear();
-      await SharedPrefsHelper.saveBool('patientOnboarded', true);
-
-      if (!mounted) return;
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.roleSelection,
-        (route) => false,
-      );
-    }
+    // final confirm = await showDialog<bool>(
+    //   context: context,
+    //   builder: (ctx) => AlertDialog(
+    //     title: Text(tr('Logout', 'تسجيل الخروج')),
+    //     content: Text(tr('Are you sure you want to logout?',
+    //         'هل أنت متأكد أنك تريد تسجيل الخروج؟')),
+    //     actions: [
+    //       TextButton(
+    //           onPressed: () => Navigator.pop(ctx, false),
+    //           child: Text(tr('Cancel', 'إلغاء'))),
+    //       ElevatedButton(
+    //           onPressed: () => Navigator.pop(ctx, true),
+    //           child: Text(tr('Logout', 'تسجيل الخروج'))),
+    //     ],
+    //   ),
+    // );
+    // if (confirm == true && mounted) {
+    //   try {
+    //     await _authService.signOut();
+    //   } catch (_) {}
+    //
+    //   // امسح الجلسة الحالية لكن احتفظ بعَلم أن المريض عنده حساب فعلاً
+    //   await SharedPrefsHelper.clear();
+    //   await SharedPrefsHelper.saveBool('patientOnboarded', true);
+    //
+    //   if (!mounted) return;
+    //   Navigator.pushNamedAndRemoveUntil(
+    //     context,
+    //     AppRoutes.roleSelection,
+    //     (route) => false,
+    //   );
+    // }
   }
 
   Future<void> _save() async {

@@ -7,6 +7,8 @@ import 'package:alzcare/core/supabase/supabase-error-handler.dart';
 import 'package:alzcare/core/supabase/supabase-service.dart';
 import 'package:dartz/dartz.dart';
 
+import '../../../../core/shared-prefrences/shared-prefrences-helper.dart';
+
 class InvitationRepo {
   final InvitationService _invitationService;
   final PatientFamilyService _patientFamilyService;
@@ -378,8 +380,7 @@ class InvitationRepo {
           // Update patients.doctor_id so patient chat can find their doctor
           await client
               .from('patients')
-              .update({'doctor_id': doctorId})
-              .eq('id', finalPatientId);
+              .update({'doctor_id': doctorId}).eq('id', finalPatientId);
         }
       } catch (_) {
         // لو حصل أى خطأ هنا، منسيبش قبول الدعوة يفشل – الربط الأساسى تم بالفعل
@@ -387,6 +388,7 @@ class InvitationRepo {
 
       // Mark invitation as accepted
       await _invitationService.acceptInvitation(invitationCode);
+      await SharedPrefsHelper.saveBool("acceptInvitation", true);
 
       return const Right(null);
     } catch (e) {

@@ -5,6 +5,7 @@ import '../utilis/app_colors.dart';
 class AppTheme {
   static ThemeData lightTheme = ThemeData(
     fontFamily: 'OpenSans',
+    indicatorColor: AppColors.teal50,
     scaffoldBackgroundColor: Colors.white,
     appBarTheme:
         const AppBarTheme(backgroundColor: Colors.transparent, elevation: 0),
@@ -15,6 +16,7 @@ class AppTheme {
   );
   static ThemeData darkTheme = ThemeData(
     scaffoldBackgroundColor: Colors.black,
+    indicatorColor: AppColors.teal50,
     fontFamily: 'OpenSans',
   );
 }

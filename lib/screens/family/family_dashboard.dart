@@ -135,391 +135,432 @@ class FamilyDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsetsGeometry.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header (Home)
-            FutureBuilder<Map<String, dynamic>?>(
-              future: _loadUserInfo(),
-              builder: (context, userSnapshot) {
-                return FutureBuilder<List<Map<String, dynamic>>>(
-                  future: _loadLinkedPatients(),
-                  builder: (context, patientsSnapshot) {
-                    final userName =
-                        userSnapshot.data?['name'] as String? ?? 'User';
-                    final avatarUrl =
-                        userSnapshot.data?['image_url'] as String?;
-                    final patients = patientsSnapshot.data ?? [];
-                    final firstPatient = patients.isNotEmpty
-                        ? patients.first['patients'] as Map<String, dynamic>?
-                        : null;
-                    final patientName = firstPatient?['name'] as String?;
+        bottom: false,
+        child: LayoutBuilder(builder: (context, constraints) {
+          return SingleChildScrollView(
+              child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight - 0),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header (Home)
+                  FutureBuilder<Map<String, dynamic>?>(
+                    future: _loadUserInfo(),
+                    builder: (context, userSnapshot) {
+                      return FutureBuilder<List<Map<String, dynamic>>>(
+                        future: _loadLinkedPatients(),
+                        builder: (context, patientsSnapshot) {
+                          final userName =
+                              userSnapshot.data?['name'] as String? ?? 'User';
+                          final avatarUrl =
+                              userSnapshot.data?['image_url'] as String?;
+                          final patients = patientsSnapshot.data ?? [];
+                          final firstPatient = patients.isNotEmpty
+                              ? patients.first['patients']
+                                  as Map<String, dynamic>?
+                              : null;
+                          final patientName = firstPatient?['name'] as String?;
 
-                    return Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        gradient: AppTheme.tealGradient,
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 32,
-                                backgroundColor: Colors.white.withOpacity(0.2),
-                                backgroundImage: avatarUrl != null &&
-                                        avatarUrl.isNotEmpty
-                                    ? NetworkImage(avatarUrl)
-                                    : null,
-                                child: (avatarUrl == null ||
-                                        avatarUrl.isEmpty)
-                                    ? const Icon(
-                                        Icons.person,
-                                        color: Colors.white,
-                                        size: 32,
-                                      )
-                                    : null,
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                          return Container(
+                            padding: const EdgeInsets.all(24),
+                            decoration: BoxDecoration(
+                              gradient: AppTheme.tealGradient,
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            child: Column(
+                              children: [
+                                Row(
                                   children: [
-                                    Text(
-                                      tr(context, 'Hello, $userName', 'مرحباً، $userName'),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.bold,
+                                    CircleAvatar(
+                                      radius: 32,
+                                      backgroundColor:
+                                          Colors.white.withOpacity(0.2),
+                                      backgroundImage: avatarUrl != null &&
+                                              avatarUrl.isNotEmpty
+                                          ? NetworkImage(avatarUrl)
+                                          : null,
+                                      child: (avatarUrl == null ||
+                                              avatarUrl.isEmpty)
+                                          ? const Icon(
+                                              Icons.person,
+                                              color: Colors.white,
+                                              size: 32,
+                                            )
+                                          : null,
+                                    ),
+                                    const SizedBox(width: 16),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            tr(context, 'Hello, $userName',
+                                                'مرحباً، $userName'),
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 24,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            patientName != null
+                                                ? tr(
+                                                    context,
+                                                    'Caring for $patientName',
+                                                    'رعاية $patientName')
+                                                : tr(
+                                                    context,
+                                                    'No patients linked yet',
+                                                    'لا يوجد مرضى مرتبطين بعد'),
+                                            style: const TextStyle(
+                                              color: Color(0xFFCFFAFE),
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    const SizedBox(height: 4),
+                                    IconButton(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                const FamilyNotificationsScreen(),
+                                          ),
+                                        );
+                                      },
+                                      icon: const Icon(
+                                          Icons.notifications_outlined),
+                                      color: Colors.white,
+                                      iconSize: 28,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 12,
+                                      height: 12,
+                                      decoration: const BoxDecoration(
+                                        color: Colors.green,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
                                     Text(
-                                      patientName != null
-                                          ? tr(context, 'Caring for $patientName', 'رعاية $patientName')
-                                          : tr(context, 'No patients linked yet', 'لا يوجد مرضى مرتبطين بعد'),
+                                      tr(
+                                          context,
+                                          'Everything is going well today',
+                                          'كل شيء يسير على ما يرام اليوم'),
                                       style: const TextStyle(
                                         color: Color(0xFFCFFAFE),
-                                        fontSize: 16,
+                                        fontSize: 14,
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                              IconButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          const FamilyNotificationsScreen(),
-                                    ),
-                                  );
-                                },
-                                icon: const Icon(Icons.notifications_outlined),
-                                color: Colors.white,
-                                iconSize: 28,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Linked Patients section
+                  Card(
+                    color: Colors.white,
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Row(
                             children: [
                               Container(
-                                width: 12,
-                                height: 12,
-                                decoration: const BoxDecoration(
-                                  color: Colors.green,
-                                  shape: BoxShape.circle,
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.teal500,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(
+                                  Icons.person,
+                                  color: Colors.white,
+                                  size: 20,
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: 12),
                               Text(
-                                tr(context, 'Everything is going well today', 'كل شيء يسير على ما يرام اليوم'),
+                                tr(context, 'Linked Patients',
+                                    'المرضى المرتبطين'),
                                 style: const TextStyle(
-                                  color: Color(0xFFCFFAFE),
-                                  fontSize: 14,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.teal900,
                                 ),
                               ),
                             ],
                           ),
-                        ],
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-            const SizedBox(height: 16),
+                          const SizedBox(height: 12),
+                          FutureBuilder<List<Map<String, dynamic>>>(
+                            future: _loadLinkedPatients(),
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState ==
+                                  ConnectionState.waiting) {
+                                return const Center(
+                                  child: CircularProgressIndicator(),
+                                );
+                              }
 
-            // Linked Patients section
-            Card(
-              color: Colors.white,
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: AppTheme.teal500,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.person,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          tr(context, 'Linked Patients', 'المرضى المرتبطين'),
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.teal900,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    FutureBuilder<List<Map<String, dynamic>>>(
-                      future: _loadLinkedPatients(),
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState ==
-                            ConnectionState.waiting) {
-                          return const Center(
-                            child: CircularProgressIndicator(),
-                          );
-                        }
+                              if (snapshot.hasError) {
+                                return Text(
+                                  tr(context, 'Error loading patients',
+                                      'خطأ في تحميل المرضى'),
+                                  style: const TextStyle(color: Colors.red),
+                                );
+                              }
 
-                        if (snapshot.hasError) {
-                          return Text(
-                            tr(context, 'Error loading patients', 'خطأ في تحميل المرضى'),
-                            style: const TextStyle(color: Colors.red),
-                          );
-                        }
+                              final patients = snapshot.data ?? [];
 
-                        final patients = snapshot.data ?? [];
-
-                        if (patients.isEmpty) {
-                          return Text(
-                            tr(context, 'No patients linked yet', 'لا يوجد مرضى مرتبطين بعد'),
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: AppTheme.gray500,
-                            ),
-                          );
-                        }
-
-                        // Business rule: فاميلى واحد ⇐ مريض واحد فقط.
-                        // حتى لو رجعت ليست أكبر من عنصر واحد بسبب داتا قديمة،
-                        // نظهر أول مريض فقط ولا نعرض قائمة كاملة.
-                        final firstRelation = patients.first;
-                        final patient = firstRelation['patients']
-                            as Map<String, dynamic>?;
-                        if (patient == null) {
-                          return const SizedBox.shrink();
-                        }
-
-                        return ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: CircleAvatar(
-                            backgroundColor: AppTheme.teal100,
-                            child: patient['photo_url'] != null
-                                ? ClipOval(
-                                    child: Image.network(
-                                      patient['photo_url'],
-                                      width: 40,
-                                      height: 40,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  )
-                                : const Icon(
-                                    Icons.person,
-                                    color: AppTheme.teal600,
-                                  ),
-                          ),
-                          title: Text(
-                            patient['name'] ?? tr(context, 'Unknown', 'غير معروف'),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          // نعرض اسم المريض فقط بدون العمر والجندر
-                          subtitle: const SizedBox.shrink(),
-                          trailing: firstRelation['relation_type'] != null
-                              ? Chip(
-                                  label: Text(
-                                    firstRelation['relation_type'],
-                                    style: const TextStyle(fontSize: 11),
-                                  ),
-                                  backgroundColor: AppTheme.teal50,
-                                )
-                              : null,
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            _DoctorAdviceCard(loadAdvice: _loadDoctorAdvice, onOpenVideo: _openAdviceVideo),
-            const SizedBox(height: 16),
-
-            // Video Tips section - Show videos from doctor advice
-            FutureBuilder<List<DoctorAdviceModel>>(
-              future: _loadDoctorAdvice(),
-              builder: (context, snapshot) {
-                final advices = snapshot.data ?? [];
-                final videoTips = <VideoTip>[];
-
-                // Extract video URLs from doctor advice
-                for (var advice in advices) {
-                  if (advice.videoUrl != null && advice.videoUrl!.isNotEmpty) {
-                    // Try to extract YouTube ID from URL if it's a YouTube link
-                    String? youtubeId;
-                    final uri = Uri.tryParse(advice.videoUrl!);
-                    if (uri != null) {
-                      if (uri.host.contains('youtube.com') || uri.host.contains('youtu.be')) {
-                        youtubeId = uri.queryParameters['v'] ??
-                            uri.pathSegments.last;
-                      }
-                    }
-
-                    if (youtubeId != null && youtubeId.isNotEmpty) {
-                      videoTips.add(VideoTip(
-                        title: advice.title ?? tr(context, 'Doctor Advice Video', 'فيديو نصيحة الطبيب'),
-                        youtubeId: youtubeId,
-                      ));
-                    }
-                  }
-                }
-
-                // If no videos from advice, show empty state or remove section
-                if (videoTips.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-
-                return VideoTipsSection(
-                  videos: videoTips,
-                  onOpen: (tip) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => VideoTipPlayerScreen(tip: tip),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-
-            // Emergency Contact
-            FutureBuilder<Map<String, dynamic>?>(
-              future: _loadFamilyMemberInfo(),
-              builder: (context, snapshot) {
-                String doctorName = 'Doctor';
-                String? doctorPhone;
-
-                if (snapshot.hasData && snapshot.data != null) {
-                  final doctor = snapshot.data!['doctor'] as Map<String, dynamic>?;
-                  if (doctor != null) {
-                    doctorName = doctor['name'] as String? ?? 'Doctor';
-                    doctorPhone = doctor['phone'] as String?;
-                  }
-                }
-
-                return Card(
-                  color: Colors.red[50],
-                  child: InkWell(
-                    onTap: doctorPhone != null
-                        ? () async {
-                            final uri = Uri.parse('tel:$doctorPhone');
-                            if (await canLaunchUrl(uri)) {
-                              await launchUrl(uri);
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(tr(context, 'Could not make phone call', 'تعذّر إجراء المكالمة'))),
-                              );
-                            }
-                          }
-                        : null,
-                    borderRadius: BorderRadius.circular(16),
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: Colors.red,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Icon(
-                              Icons.emergency,
-                              color: Colors.white,
-                              size: 24,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  tr(context, 'Emergency Contact', 'جهة الطوارئ'),
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.red,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  doctorPhone != null
-                                      ? tr(context, 'Tap to call $doctorName', 'اضغط للاتصال بـ $doctorName')
-                                      : tr(context, 'No doctor assigned', 'لم يتم تعيين طبيب'),
+                              if (patients.isEmpty) {
+                                return Text(
+                                  tr(context, 'No patients linked yet',
+                                      'لا يوجد مرضى مرتبطين بعد'),
                                   style: const TextStyle(
                                     fontSize: 14,
-                                    color: Colors.red,
+                                    color: AppTheme.gray500,
+                                  ),
+                                );
+                              }
+
+                              // Business rule: فاميلى واحد ⇐ مريض واحد فقط.
+                              // حتى لو رجعت ليست أكبر من عنصر واحد بسبب داتا قديمة،
+                              // نظهر أول مريض فقط ولا نعرض قائمة كاملة.
+                              final firstRelation = patients.first;
+                              final patient = firstRelation['patients']
+                                  as Map<String, dynamic>?;
+                              if (patient == null) {
+                                return const SizedBox.shrink();
+                              }
+
+                              return ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: CircleAvatar(
+                                  backgroundColor: AppTheme.teal100,
+                                  child: patient['photo_url'] != null
+                                      ? ClipOval(
+                                          child: Image.network(
+                                            patient['photo_url'],
+                                            width: 40,
+                                            height: 40,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        )
+                                      : const Icon(
+                                          Icons.person,
+                                          color: AppTheme.teal600,
+                                        ),
+                                ),
+                                title: Text(
+                                  patient['name'] ??
+                                      tr(context, 'Unknown', 'غير معروف'),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                          const Icon(
-                            Icons.phone,
-                            color: Colors.red,
+                                // نعرض اسم المريض فقط بدون العمر والجندر
+                                subtitle: const SizedBox.shrink(),
+                                trailing: firstRelation['relation_type'] != null
+                                    ? Chip(
+                                        label: Text(
+                                          firstRelation['relation_type'],
+                                          style: const TextStyle(fontSize: 11),
+                                        ),
+                                        backgroundColor: AppTheme.teal50,
+                                      )
+                                    : null,
+                              );
+                            },
                           ),
                         ],
                       ),
                     ),
                   ),
-                );
-              },
+                  const SizedBox(height: 16),
+
+                  _DoctorAdviceCard(
+                      loadAdvice: _loadDoctorAdvice,
+                      onOpenVideo: _openAdviceVideo),
+                  const SizedBox(height: 16),
+
+                  // Video Tips section - Show videos from doctor advice
+                  FutureBuilder<List<DoctorAdviceModel>>(
+                    future: _loadDoctorAdvice(),
+                    builder: (context, snapshot) {
+                      final advices = snapshot.data ?? [];
+                      final videoTips = <VideoTip>[];
+
+                      // Extract video URLs from doctor advice
+                      for (var advice in advices) {
+                        if (advice.videoUrl != null &&
+                            advice.videoUrl!.isNotEmpty) {
+                          // Try to extract YouTube ID from URL if it's a YouTube link
+                          String? youtubeId;
+                          final uri = Uri.tryParse(advice.videoUrl!);
+                          if (uri != null) {
+                            if (uri.host.contains('youtube.com') ||
+                                uri.host.contains('youtu.be')) {
+                              youtubeId = uri.queryParameters['v'] ??
+                                  uri.pathSegments.last;
+                            }
+                          }
+
+                          if (youtubeId != null && youtubeId.isNotEmpty) {
+                            videoTips.add(VideoTip(
+                              title: advice.title ??
+                                  tr(context, 'Doctor Advice Video',
+                                      'فيديو نصيحة الطبيب'),
+                              youtubeId: youtubeId,
+                            ));
+                          }
+                        }
+                      }
+
+                      // If no videos from advice, show empty state or remove section
+                      if (videoTips.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+
+                      return VideoTipsSection(
+                        videos: videoTips,
+                        onOpen: (tip) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => VideoTipPlayerScreen(tip: tip),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Emergency Contact
+                  FutureBuilder<Map<String, dynamic>?>(
+                    future: _loadFamilyMemberInfo(),
+                    builder: (context, snapshot) {
+                      String doctorName = 'Doctor';
+                      String? doctorPhone;
+
+                      if (snapshot.hasData && snapshot.data != null) {
+                        final doctor =
+                            snapshot.data!['doctor'] as Map<String, dynamic>?;
+                        if (doctor != null) {
+                          doctorName = doctor['name'] as String? ?? 'Doctor';
+                          doctorPhone = doctor['phone'] as String?;
+                        }
+                      }
+
+                      return Card(
+                        color: Colors.red[50],
+                        child: InkWell(
+                          onTap: doctorPhone != null
+                              ? () async {
+                                  final uri = Uri.parse('tel:$doctorPhone');
+                                  if (await canLaunchUrl(uri)) {
+                                    await launchUrl(uri);
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                          content: Text(tr(
+                                              context,
+                                              'Could not make phone call',
+                                              'تعذّر إجراء المكالمة'))),
+                                    );
+                                  }
+                                }
+                              : null,
+                          borderRadius: BorderRadius.circular(16),
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: Colors.red,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(
+                                    Icons.emergency,
+                                    color: Colors.white,
+                                    size: 24,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        tr(context, 'Emergency Contact',
+                                            'جهة الطوارئ'),
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.red,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        doctorPhone != null
+                                            ? tr(
+                                                context,
+                                                'Tap to call $doctorName',
+                                                'اضغط للاتصال بـ $doctorName')
+                                            : tr(context, 'No doctor assigned',
+                                                'لم يتم تعيين طبيب'),
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          color: Colors.red,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.phone,
+                                  color: Colors.red,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
-      ),
-    );
+          ));
+        }));
   }
 }
-
 // ---------- Video Tips widgets/models ----------
 
 class VideoTip {
   final String title;
   final String youtubeId;
+
   const VideoTip({required this.title, required this.youtubeId});
 
   String get thumbUrl => 'https://img.youtube.com/vi/$youtubeId/0.jpg';
